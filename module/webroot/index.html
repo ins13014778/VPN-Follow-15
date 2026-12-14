@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>VPN Follow 15</title><link rel="stylesheet" href="app.css"></head>
+<body><main>
+<header><div><small>VPN FOLLOW &nbsp; / &nbsp; 15</small><h1>共享控制台</h1></div><button id="refresh" aria-label="刷新状态">↻ 刷新</button></header>
+<section class="hero">
+<svg viewBox="0 0 180 120" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="110" cy="60" r="21"/><circle cx="110" cy="60" r="38"/><circle cx="110" cy="60" r="56"/><circle cx="110" cy="60" r="76"/><path d="M0 83 Q30 83 66 60 H110 L150 20 H180" stroke-width="3"/><circle cx="110" cy="60" r="6" fill="white"/></svg>
+<div id="status" role="status">正在读取</div><h2 id="client">连接管理器…</h2>
+<div class="metrics"><div>运行路径<b id="active">—</b></div><div>共享接口<b id="links">—</b></div></div>
+</section>
+<fieldset id="form" disabled>
+<h3>转发内核</h3>
+<div id="modes"></div>
+<h3>共享范围</h3>
+<section class="prefs">
+<label>Wi-Fi 热点<input id="wifi" type="checkbox"></label>
+<label>USB / 以太网<input id="usb" type="checkbox"></label>
+<label>连接检测间隔<select id="interval"><option value="3">3 秒</option><option value="5">5 秒</option><option value="10">10 秒</option><option value="20">20 秒</option></select></label>
+</section>
+<p>仅控制本模块的转发。关闭共享后设备可能直连，手机热点仍会保持开启。切换内核可能短暂断流。</p>
+</fieldset>
+<h3>内核更新</h3>
+<section class="engines" id="engines"></section>
+<p>从 GitHub 官方稳定版拉取，校验通过后切换。重刷模块将恢复随包内核。</p>
+<h3>模块更新</h3>
+<section class="version"><div><strong>VPN Follow 15</strong><small>v0.3.0 · ARM64</small></div><button id="check">检查更新</button></section>
+<p role="status" id="update"></p>
+<footer><span id="note" role="status">正在读取配置…</span><button id="save" disabled>保存并应用</button></footer>
+</main><script src="app.js"></script></body></html>

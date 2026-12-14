@@ -1,0 +1,9 @@
+/module/hev
+/module/vfupdate
+/module/mihomo
+/module/sing-box
+*.zip
+*.db
+*.log
+/module/preferences
+/module/choice
