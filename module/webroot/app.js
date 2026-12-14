@@ -4,18 +4,18 @@ const modes={auto:['自动','优先复用手机 VPN'],'sing-box':['sing-box','1.
 const clients={'com.follow.clash':'FlClash','com.web3jsq.web3jsq':'Web3 加速器','com.github.metacubex.clash.meta':'Clash Meta','com.github.metacubex.clash.root.recovery':'Clash Meta Root','com.v2ray.ang.fdroid':'v2rayNG'}
 let selected='',saved='',busy=false,seq=0,epoch=0
 function call(args){
- if(!/^(status|update|engine (info|check|install|rollback) (sing-box|mihomo)|save (auto|sing-box|mihomo|hev|off) [01] [01] (3|5|10|20) (follow|cn) [a-z0-9.,-]{1,750} [a-z0-9.,-]{1,750})$/.test(args))throw Error('请检查设置')
+ if(!/^(status|update|rules (info|sync|rollback)|engine (info|check|install|rollback) (sing-box|mihomo)|save (auto|sing-box|mihomo|hev|off) [01] [01] (3|5|10|20) (follow|cn) [a-z0-9.,-]{1,750} [a-z0-9.,-]{1,750} [0123]{9})$/.test(args))throw Error('请检查设置')
  return new Promise((resolve,reject)=>{
   const name='vfCallback'+(++seq)
   const done=()=>{delete window[name];clearTimeout(timer)}
-  const timer=setTimeout(()=>{done();reject(Error('等待超时，请重试'))},args.startsWith("engine ")?330000:18000)
+  const timer=setTimeout(()=>{done();reject(Error('等待超时，请重试'))},args.startsWith("rules ")?360000:args.startsWith("engine ")?330000:18000)
   window[name]=(code,out)=>{done();if(Number(code)===0)resolve(out.trim());else reject(Error('操作失败，请检查网络或模块状态'))}
   try{window.ksu.exec('/system/bin/sh /data/adb/modules/vpnfollow15/panel.sh '+args,'{}',name)}
   catch(e){done();reject(Error('请在 KernelSU 中打开'))}
  })
 }
 const domains=id=>$(id).value.toLowerCase().split(/[\s,，]+/).filter(Boolean).join(',')||'-'
-const value=()=>[selected,+$('wifi').checked,+$('usb').checked,$('interval').value,$('policy').value,domains('direct'),domains('via')].join(' ')
+const value=()=>[selected,+$('wifi').checked,+$('usb').checked,$('interval').value,$('policy').value,domains('direct'),domains('via'),packFields.map(f=>f.value).join('')].join(' ')
 function changed(){
  $('policyState').textContent=selected==='sing-box'?'sing-box · 按域名匹配':'仅选择 sing-box 时生效'
  for(const btn of $('modes').children)btn.setAttribute('aria-pressed',String(btn.dataset.mode===selected))
@@ -35,11 +35,11 @@ async function refresh(){
  try{
   const [prefs,line='',...links]=(await call('status')).split('\n')
   if(reading!==epoch)return
-  if(!/^(auto|sing-box|mihomo|hev|off) [01] [01] (3|5|10|20) (follow|cn) [a-z0-9.,-]{1,750} [a-z0-9.,-]{1,750}$/.test(prefs))throw Error('设置数据异常')
+  if(!/^(auto|sing-box|mihomo|hev|off) [01] [01] (3|5|10|20) (follow|cn) [a-z0-9.,-]{1,750} [a-z0-9.,-]{1,750} [0123]{9}$/.test(prefs))throw Error('设置数据异常')
   if(!saved||saved===value()){
-   const [mode,w,u,t,policy,direct,via]=prefs.split(' ')
+   const [mode,w,u,t,policy,direct,via,packs]=prefs.split(' ')
    saved=prefs;selected=mode;$('wifi').checked=w==='1';$('usb').checked=u==='1';$('interval').value=t
-   $('policy').value=policy
+   $('policy').value=policy;setPacks(packs)
    $('direct').value=direct==='-'?'':direct.split(',').join('\n')
    $('via').value=via==='-'?'':via.split(',').join('\n')
    $('form').disabled=false;changed()
@@ -72,10 +72,35 @@ $('check').onclick=async()=>{
  try{
   const r=JSON.parse(await call('update'))
   if(!Number.isInteger(r.versionCode)||!/^\d+\.\d+\.\d+$/.test(r.version))throw Error()
-  $('update').textContent=r.versionCode>5?'发现 v'+r.version+'，请返回 KernelSU 模块页更新。':r.versionCode===5?'已是最新版本。':'当前版本高于公开版本。'
+  $('update').textContent=r.versionCode>6?'发现 v'+r.version+'，请返回 KernelSU 模块页更新。':r.versionCode===6?'已是最新版本。':'当前版本高于公开版本。'
  }catch(e){$('update').textContent='无法读取更新信息，请稍后重试。'}
  finally{$('check').disabled=false}
 }
+const packFields=['Apple 中国','Microsoft 中国','Steam 中国','国内游戏','国内影音','GitHub','Google','OpenAI','广告域名'].map(name=>{
+ const label=document.createElement('label'),select=document.createElement('select')
+ label.textContent=name
+ ;['不指定','直连','交给客户端','拦截'].forEach((t,i)=>select.add(new Option(t,String(i))))
+ label.append(select);$('catalog').append(label);return select
+})
+function setPacks(code){packFields.forEach((f,i)=>f.value=code[i])}
+for(const [title,code] of Object.entries({'日常':'110010000','游戏':'001110000','开发':'010002220','跟随客户端':'000000000'})){
+ const b=document.createElement('button');b.type='button';b.textContent=title
+ b.onclick=()=>{selected='sing-box';$('policy').value=code==='000000000'?'follow':'cn';setPacks(code);changed()}
+ $('quick').append(b)
+}
+async function syncRules(op){
+ $('sync').disabled=$('revert').disabled=true
+ $('ruleRef').textContent=op==='sync'?'正在获取并校验规则…':'读取中…'
+ try{
+  const r=JSON.parse(await call('rules '+op))
+  $('ruleRef').textContent=r.count+' 组 · '+r.ref.slice(0,8)+(r.changed?' · 已切换':op==='sync'?' · 已是最新':'')
+  $('revert').hidden=!r.previous
+ }catch(e){$('ruleRef').textContent='未能完成操作，请检查网络与 GitHub 访问。'}
+ finally{$('sync').disabled=$('revert').disabled=false}
+}
+$('sync').onclick=()=>syncRules('sync')
+$('revert').onclick=()=>syncRules('rollback')
+syncRules('info')
 refresh()
 setInterval(()=>{if(!document.hidden)refresh()},8000)
 let pulling=false

@@ -31,9 +31,10 @@ for line in (m/'checksums').read_text().splitlines():
         raise ValueError('checksum mismatch for '+name)
     if not target.exists():
         target.write_bytes(data)
-subprocess.run(['go','build','-trimpath','-ldflags=-s -w','-o',str(m/'vfupdate'),str(root/'updater/main.go')],env=dict(os.environ,GOOS='android',GOARCH='arm64',CGO_ENABLED='0'),check=True)
-files = """rules/cn.srs vfupdate module.prop checksums LICENSE LICENSE-hev LICENSE-mihomo cores.sh customize.sh follow.sh
+subprocess.run(['go','build','-trimpath','-ldflags=-s -w','-o',str(m/'vfupdate'),str(root/'updater/main.go'),str(root/'updater/rules.go')],env=dict(os.environ,GOOS='android',GOARCH='arm64',CGO_ENABLED='0'),check=True)
+files = """vfupdate module.prop checksums LICENSE LICENSE-hev LICENSE-mihomo cores.sh customize.sh follow.sh
 panel.sh select.sh service.sh settings.sh uninstall.sh webroot/index.html webroot/app.js webroot/app.css""".split()
+files += sorted("rules/"+p.name for p in (m/"rules").glob("*.srs"))
 output = root / info['zipUrl'].split('/')[-1]
 with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED,compresslevel=1) as z:
     for name in files + list(sources):

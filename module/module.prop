@@ -1,7 +1,7 @@
 id=vpnfollow15
 name=VPN Follow 15 · 多内核热点共享
-version=0.3.1
-versionCode=5
+version=0.4.0
+versionCode=6
 author=ins13014778
 description=打开面板查看转发状态，切换内核，管理热点和 USB 共享。
-updateJson=https://raw.githubusercontent.com/ins13014778/VPN-Follow-15/main/update.json
+updateJson=https://raw.githubusercontent.com/ins13014778/VPN-Follow-15/refs/heads/main/update.json

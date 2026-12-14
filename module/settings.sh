@@ -1,5 +1,7 @@
 valid_settings() {
- [ "$#" = 7 ] || return 1
+ [ "$#" = 8 ] || return 1
+ case "$8" in *[!0123]*) return 1;; esac
+ [ "${#8}" = 9 ] || return 1
  case "$5" in follow|cn) ;; *) return 1;; esac
  for list in "$6" "$7"; do
   [ "${#list}" -le 750 ] || return 1
@@ -11,14 +13,14 @@ valid_settings() {
  case "$4" in 3|5|10|20) ;; *) return 1;; esac
 }
 read_settings() {
- core=auto; wifi=1; usb=1; interval=3; policy=follow; directlist=-; clientlist=-
+ core=auto; wifi=1; usb=1; interval=3; policy=follow; directlist=-; clientlist=-; packs=000000000
  if [ -s preferences ]; then
-  read -r a b c d e f g < preferences || return 0
+  read -r a b c d e f g h < preferences || return 0
   if [ -z "$e$f$g" ]; then e=follow; f=-; g=-; fi
-  if valid_settings "$a" "$b" "$c" "$d" "$e" "$f" "$g"; then core=$a; wifi=$b; usb=$c; interval=$d; policy=$e; directlist=$f; clientlist=$g; fi
+  if valid_settings "$a" "$b" "$c" "$d" "$e" "$f" "$g" "${h:-000000000}"; then core=$a; wifi=$b; usb=$c; interval=$d; policy=$e; directlist=$f; clientlist=$g; packs=${h:-000000000}; fi
  elif [ -s choice ]; then
   read -r a < choice || :
-  if valid_settings "$a" 1 1 3 follow - -; then core=$a; fi
+  if valid_settings "$a" 1 1 3 follow - - 000000000; then core=$a; fi
  fi
 }
 filter_links() {

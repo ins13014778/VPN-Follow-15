@@ -48,6 +48,21 @@ start_tun() {
   domains=$(echo "$directlist" | sed 's/,/","/g')
   rules="$rules"'{"domain_suffix":["'"$domains"'"],"action":"route","outbound":"local"},'
  fi
+ rulepath=${rulepath:-rules}
+ sets='{"tag":"china","type":"local","format":"binary","path":"'"$rulepath"'/cn.srs"}'
+ remaining=$packs
+ for setname in apple-cn microsoft@cn steam@cn category-games-cn category-media-cn github google openai category-ads-all; do
+  code=${remaining%"${remaining#?}"}
+  remaining=${remaining#?}
+  case "$code" in
+   1) target='"action":"route","outbound":"local"';;
+   2) target='"action":"route","outbound":"client"';;
+   3) target='"action":"reject"';;
+   *) continue;;
+  esac
+  sets="$sets"',{"tag":"'"$setname"'","type":"local","format":"binary","path":"'"$rulepath/$setname"'.srs"}'
+  rules="$rules"'{"rule_set":"'"$setname"'",'"$target"'},'
+ done
  if [ "$policy" = cn ]; then
   rules="$rules"'{"rule_set":"china","action":"route","outbound":"local"},'
  fi
@@ -58,7 +73,7 @@ start_tun() {
  "dns":{"servers":[{"type":"udp","tag":"domestic","server":"223.5.5.5","routing_mark":131072},{"type":"tcp","tag":"remote","server":"1.1.1.1","detour":"client"},{"type":"fakeip","tag":"virtual","inet4_range":"198.19.0.0/16"}],"rules":[{"query_type":"A","server":"virtual"},{"query_type":["AAAA","HTTPS","SVCB"],"action":"reject","method":"default"}],"final":"remote","strategy":"ipv4_only"},
  "inbounds":[{"type":"tun","interface_name":"vf15","address":["10.252.252.1/30"],"mtu":1400,"auto_route":false,"stack":"gvisor"}],
  "outbounds":[{"type":"direct","tag":"local","routing_mark":131072,"domain_resolver":{"server":"domestic","strategy":"ipv4_only"}},{"type":"socks","tag":"client","server":"127.0.0.1","server_port":$port,"version":"5"}],
- "route":{"rule_set":[{"tag":"china","type":"local","format":"binary","path":"rules/cn.srs"}],"rules":[{"port":53,"action":"hijack-dns"},${rules}{"action":"route","outbound":"client"}],"final":"client"}
+ "route":{"rule_set":[$sets],"rules":[{"port":53,"action":"hijack-dns"},${rules}{"action":"route","outbound":"client"}],"final":"client"}
 }
 EOF
  set -- "$engine" run -c sb.json ;;

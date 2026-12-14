@@ -16,6 +16,12 @@
 <h3>域名分流 <small id="policyState">sing-box 专用</small></h3>
 <section class="prefs">
 <label>基础策略<select id="policy"><option value="follow">跟随客户端</option><option value="cn">国内域名直连</option></select></label>
+<details id="library"><summary>GitHub 规则库 · 10 组</summary>
+<p>选择预设会填入下方选项并选中 sing-box，点保存后生效。保留自定义域名。</p>
+<div id="quick"></div>
+<div id="catalog"></div>
+<p>中国域名表使用上方基础策略。交给客户端的域名仍会遵循客户端规则。拦截可能导致部分应用异常。</p>
+</details>
 <details><summary>自定义域名规则</summary>
 <p>每行一个域名，包含子域名。优先级从高到低为交给客户端、强制直连、基础策略。</p>
 交给客户端<textarea id="via" maxlength="750" rows="2" placeholder="例如 github.com" autocapitalize="none"></textarea>
@@ -30,11 +36,15 @@
 </section>
 <p>仅控制本模块的转发。关闭共享后设备可能直连，手机热点仍会保持开启。切换内核可能短暂断流。</p>
 </fieldset>
+<h3>规则更新</h3>
+<section class="prefs"><div class="version"><strong>MetaCubeX</strong><button type="button" id="sync">一键拉取</button></div>
+<small id="ruleRef">读取中…</small><button hidden id="revert">回退上一版</button>
+<p class="hint">从 GitHub 拉取并校验 10 份域名表。更新后沿用已保存的分流设置。</p></section>
 <h3>内核更新</h3>
 <section class="engines" id="engines"></section>
 <p>从 GitHub 官方稳定版拉取，校验通过后切换。重刷模块将恢复随包内核。</p>
 <h3>模块更新</h3>
-<section class="version"><div><strong>VPN Follow 15</strong><small>v0.3.1 · ARM64</small></div><button id="check">检查更新</button></section>
+<section class="version"><div><strong>VPN Follow 15</strong><small>v0.4.0 · ARM64</small></div><button id="check">检查更新</button></section>
 <p role="status" id="update"></p>
 <footer><span id="note" role="status">正在读取配置…</span><button id="save" disabled>保存并应用</button></footer>
 </main><script src="app.js"></script></body></html>

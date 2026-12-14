@@ -120,6 +120,10 @@ func install(k, v, url, digest string, size int) {
 func run() {
 	require(len(os.Args) == 3)
 	op, k := os.Args[1], os.Args[2]
+	if k == "rules" {
+		ruleUpdate(op)
+		return
+	}
 	base := map[string]string{"sing-box": "1.14.9", "mihomo": "1.19.35"}[k]
 	require(base != "")
 	must(os.MkdirAll("engines", 0700))

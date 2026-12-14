@@ -66,7 +66,13 @@ discover() {
    sing-box|mihomo) if [ -s "engines/$core.active" ]; then key="$key $(cat "engines/$core.active")"; fi ;;
   esac
  fi
- if [ "$core" = sing-box ]; then key="$key $policy $(echo "$directlist $clientlist" | cksum | cut -d" " -f1)"; fi
+ if [ "$core" = sing-box ]; then
+  rulepath=rules
+  if [ -s rules.active ]; then
+   read -r rev unused < rules.active
+   case "$rev" in *[!a-f0-9]*|'') ;; *) if [ -d "rules-$rev" ]; then rulepath="rules-$rev"; fi;; esac
+  fi
+  key="$key $rulepath $packs $policy $(echo "$directlist $clientlist" | cksum | cut -d" " -f1)"; fi
  key="$core $key"
  [ "$mode" != off ] || key=off
 }
