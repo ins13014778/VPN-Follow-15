@@ -39,14 +39,26 @@ start_tun() {
  case "$port" in 17891|17892|17893|10808|7890) ;; *) return 1;; esac
  case "$core" in
  sing-box)
+ rules=""
+ if [ "$clientlist" != "-" ]; then
+  domains=$(echo "$clientlist" | sed 's/,/","/g')
+  rules="$rules"'{"domain_suffix":["'"$domains"'"],"action":"route","outbound":"client"},'
+ fi
+ if [ "$directlist" != "-" ]; then
+  domains=$(echo "$directlist" | sed 's/,/","/g')
+  rules="$rules"'{"domain_suffix":["'"$domains"'"],"action":"route","outbound":"local"},'
+ fi
+ if [ "$policy" = cn ]; then
+  rules="$rules"'{"rule_set":"china","action":"route","outbound":"local"},'
+ fi
  cat > sb.json <<EOF
 {
  "log":{"level":"error"},
  "experimental":{"cache_file":{"enabled":true,"path":"sb-cache.db","store_fakeip":true}},
- "dns":{"servers":[{"type":"tcp","tag":"remote","server":"1.1.1.1","detour":"client"},{"type":"fakeip","tag":"virtual","inet4_range":"198.19.0.0/16"}],"rules":[{"query_type":"A","server":"virtual"},{"query_type":["AAAA","HTTPS","SVCB"],"action":"reject","method":"default"}],"final":"remote","strategy":"ipv4_only"},
+ "dns":{"servers":[{"type":"udp","tag":"domestic","server":"223.5.5.5","routing_mark":131072},{"type":"tcp","tag":"remote","server":"1.1.1.1","detour":"client"},{"type":"fakeip","tag":"virtual","inet4_range":"198.19.0.0/16"}],"rules":[{"query_type":"A","server":"virtual"},{"query_type":["AAAA","HTTPS","SVCB"],"action":"reject","method":"default"}],"final":"remote","strategy":"ipv4_only"},
  "inbounds":[{"type":"tun","interface_name":"vf15","address":["10.252.252.1/30"],"mtu":1400,"auto_route":false,"stack":"gvisor"}],
- "outbounds":[{"type":"socks","tag":"client","server":"127.0.0.1","server_port":$port,"version":"5"}],
- "route":{"rules":[{"port":53,"action":"hijack-dns"}],"final":"client"}
+ "outbounds":[{"type":"direct","tag":"local","routing_mark":131072,"domain_resolver":{"server":"domestic","strategy":"ipv4_only"}},{"type":"socks","tag":"client","server":"127.0.0.1","server_port":$port,"version":"5"}],
+ "route":{"rule_set":[{"tag":"china","type":"local","format":"binary","path":"rules/cn.srs"}],"rules":[{"port":53,"action":"hijack-dns"},${rules}{"action":"route","outbound":"client"}],"final":"client"}
 }
 EOF
  set -- "$engine" run -c sb.json ;;

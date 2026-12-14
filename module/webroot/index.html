@@ -13,6 +13,15 @@
 <fieldset id="form" disabled>
 <h3>转发内核</h3>
 <div id="modes"></div>
+<h3>域名分流 <small id="policyState">sing-box 专用</small></h3>
+<section class="prefs">
+<label>基础策略<select id="policy"><option value="follow">跟随客户端</option><option value="cn">国内域名直连</option></select></label>
+<details><summary>自定义域名规则</summary>
+<p>每行一个域名，包含子域名。优先级从高到低为交给客户端、强制直连、基础策略。</p>
+交给客户端<textarea id="via" maxlength="750" rows="2" placeholder="例如 github.com" autocapitalize="none"></textarea>
+强制直连<textarea id="direct" maxlength="750" rows="2" placeholder="例如 example.cn" autocapitalize="none"></textarea>
+</details>
+</section><p>使用 MetaCubeX 中国域名表。直连会绕过手机代理，使用本地网络和国内 DNS。热点无法识别电脑上的进程名。</p>
 <h3>共享范围</h3>
 <section class="prefs">
 <label>Wi-Fi 热点<input id="wifi" type="checkbox"></label>
@@ -25,7 +34,7 @@
 <section class="engines" id="engines"></section>
 <p>从 GitHub 官方稳定版拉取，校验通过后切换。重刷模块将恢复随包内核。</p>
 <h3>模块更新</h3>
-<section class="version"><div><strong>VPN Follow 15</strong><small>v0.3.0 · ARM64</small></div><button id="check">检查更新</button></section>
+<section class="version"><div><strong>VPN Follow 15</strong><small>v0.3.1 · ARM64</small></div><button id="check">检查更新</button></section>
 <p role="status" id="update"></p>
 <footer><span id="note" role="status">正在读取配置…</span><button id="save" disabled>保存并应用</button></footer>
 </main><script src="app.js"></script></body></html>

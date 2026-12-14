@@ -66,6 +66,7 @@ discover() {
    sing-box|mihomo) if [ -s "engines/$core.active" ]; then key="$key $(cat "engines/$core.active")"; fi ;;
   esac
  fi
+ if [ "$core" = sing-box ]; then key="$key $policy $(echo "$directlist $clientlist" | cksum | cut -d" " -f1)"; fi
  key="$core $key"
  [ "$mode" != off ] || key=off
 }

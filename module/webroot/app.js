@@ -4,7 +4,7 @@ const modes={auto:['自动','优先复用手机 VPN'],'sing-box':['sing-box','1.
 const clients={'com.follow.clash':'FlClash','com.web3jsq.web3jsq':'Web3 加速器','com.github.metacubex.clash.meta':'Clash Meta','com.github.metacubex.clash.root.recovery':'Clash Meta Root','com.v2ray.ang.fdroid':'v2rayNG'}
 let selected='',saved='',busy=false,seq=0,epoch=0
 function call(args){
- if(!/^(status|update|engine (info|check|install|rollback) (sing-box|mihomo)|save (auto|sing-box|mihomo|hev|off) [01] [01] (3|5|10|20))$/.test(args))throw Error('请检查设置')
+ if(!/^(status|update|engine (info|check|install|rollback) (sing-box|mihomo)|save (auto|sing-box|mihomo|hev|off) [01] [01] (3|5|10|20) (follow|cn) [a-z0-9.,-]{1,750} [a-z0-9.,-]{1,750})$/.test(args))throw Error('请检查设置')
  return new Promise((resolve,reject)=>{
   const name='vfCallback'+(++seq)
   const done=()=>{delete window[name];clearTimeout(timer)}
@@ -14,8 +14,10 @@ function call(args){
   catch(e){done();reject(Error('请在 KernelSU 中打开'))}
  })
 }
-const value=()=>[selected,+$('wifi').checked,+$('usb').checked,$('interval').value].join(' ')
+const domains=id=>$(id).value.toLowerCase().split(/[\s,，]+/).filter(Boolean).join(',')||'-'
+const value=()=>[selected,+$('wifi').checked,+$('usb').checked,$('interval').value,$('policy').value,domains('direct'),domains('via')].join(' ')
 function changed(){
+ $('policyState').textContent=selected==='sing-box'?'sing-box · 按域名匹配':'仅选择 sing-box 时生效'
  for(const btn of $('modes').children)btn.setAttribute('aria-pressed',String(btn.dataset.mode===selected))
  $('save').disabled=busy||!saved||saved===value()
  $('note').textContent=value()===saved?'设置已保存':'有未保存的更改'
@@ -26,16 +28,20 @@ for(const [key,[name,info]] of Object.entries(modes)){
  b.onclick=()=>{selected=key;changed()};$('modes').append(b)
 }
 $('form').onchange=changed
+$('form').oninput=changed
 async function refresh(){
  if(busy)return
  const reading=++epoch
  try{
   const [prefs,line='',...links]=(await call('status')).split('\n')
   if(reading!==epoch)return
-  if(!/^(auto|sing-box|mihomo|hev|off) [01] [01] (3|5|10|20)$/.test(prefs))throw Error('设置数据异常')
+  if(!/^(auto|sing-box|mihomo|hev|off) [01] [01] (3|5|10|20) (follow|cn) [a-z0-9.,-]{1,750} [a-z0-9.,-]{1,750}$/.test(prefs))throw Error('设置数据异常')
   if(!saved||saved===value()){
-   const [mode,w,u,t]=prefs.split(' ')
+   const [mode,w,u,t,policy,direct,via]=prefs.split(' ')
    saved=prefs;selected=mode;$('wifi').checked=w==='1';$('usb').checked=u==='1';$('interval').value=t
+   $('policy').value=policy
+   $('direct').value=direct==='-'?'':direct.split(',').join('\n')
+   $('via').value=via==='-'?'':via.split(',').join('\n')
    $('form').disabled=false;changed()
   }
   const words=line.split(/\s+/),app=words.find(x=>clients[x])
@@ -50,6 +56,12 @@ async function refresh(){
 }
 $('refresh').onclick=refresh
 $('save').onclick=async()=>{
+ for(const id of ['direct','via']){
+  const list=domains(id)
+  if(list!=='-'&&(list.length>750||list.split(',').some(s=>!/^([a-z0-9][a-z0-9-]*\.)+[a-z0-9]+$/.test(s)))){
+   $('note').textContent='请输入有效域名，不含网址前缀';return
+  }
+ }
  epoch++;busy=true;$('form').disabled=true;$('save').disabled=true
  try{await call('save '+value());saved=value();$('note').textContent='已保存，等待服务应用'}
  catch(e){$('note').textContent=e.message}
@@ -60,7 +72,7 @@ $('check').onclick=async()=>{
  try{
   const r=JSON.parse(await call('update'))
   if(!Number.isInteger(r.versionCode)||!/^\d+\.\d+\.\d+$/.test(r.version))throw Error()
-  $('update').textContent=r.versionCode>4?'发现 v'+r.version+'，请返回 KernelSU 模块页更新。':r.versionCode===4?'已是最新版本。':'当前版本高于公开版本。'
+  $('update').textContent=r.versionCode>5?'发现 v'+r.version+'，请返回 KernelSU 模块页更新。':r.versionCode===5?'已是最新版本。':'当前版本高于公开版本。'
  }catch(e){$('update').textContent='无法读取更新信息，请稍后重试。'}
  finally{$('check').disabled=false}
 }

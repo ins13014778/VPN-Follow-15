@@ -21,6 +21,12 @@ KernelSU 多内核共享模块，适用于 Android ARM64。手机连接支持的
 
 当前预设的本地端口为 FlClash 17891、Clash Meta 17892、Clash Meta Root Recovery 17893、v2rayNG F-Droid 10808、Web3 7890。请按需在客户端中设置。独立 SOCKS 路径要求只有一个匹配的前台服务。原生 Root 共享由客户端自行控制。
 
+## 域名分流
+
+选择 sing-box 后可以开启国内域名直连。先匹配自定义交给客户端，再匹配自定义强制直连，然后检查国内域名表，其余走客户端。此策略使用域名后缀，无法按电脑上运行的应用名分流。直接连接会暴露本地出口给匹配站点，并向 223.5.5.5 解析这些域名。加密 DNS、已有连接和电脑自己的代理可能影响匹配。针对小米 15 环境选择的路由标记在其他设备上可能无效。
+
+内置 [MetaCubeX/meta-rules-dat 中国域名表](https://github.com/MetaCubeX/meta-rules-dat/blob/65820cfb63f4af5b91ab2effc5cdc0213e3a4935/geo/geosite/cn.srs) 的固定快照，随模块更新。上游项目采用 GPL-3.0，许可文本见 module/LICENSE-mihomo。
+
 ## 内核更新
 
 在「内核更新」中分别查询 sing-box 和 Mihomo 的 GitHub 官方稳定版。发现更高版本时可点击下载更新。更新器仅匹配指定上游的 Android ARM64 文件，检查 GitHub 资产大小、SHA256、解压限制和程序版本。校验成功后原子切换版本记录，保留上一版供手动回退。依赖系统 curl 和 GitHub 连接。检查更新不会静默安装。

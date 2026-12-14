@@ -6,11 +6,11 @@ case "$1" in
  save)
   shift
   valid_settings "$@" || exit 2
-  printf '%s %s %s %s\n' "$@" > preferences.$$ && mv preferences.$$ preferences || exit 3
+  printf '%s %s %s %s %s %s %s\n' "$@" > preferences.$$ && mv preferences.$$ preferences || exit 3
   ;;
  status)
   read_settings
-  echo "$core $wifi $usb $interval"
+  echo "$core $wifi $usb $interval $policy $directlist $clientlist"
   cat state 2>/dev/null || echo off
   /system/bin/ip -4 rule show | awk '$1=="10870:" && /lookup 48765( |$)/{for(i=1;i<NF;i++)if($i=="iif")print $(i+1)}'
   ;;

@@ -8,7 +8,7 @@ sha256sum -c checksums || abort "Core checksum failed"
 . ./settings.sh
 old=/data/adb/modules/vpnfollow15
 if [ -d "$old" ]; then
- (cd "$old" && read_settings && echo "$core $wifi $usb $interval") > "$MODPATH/preferences" || abort "Cannot migrate settings"
+ (cd "$old" && read_settings && echo "$core $wifi $usb $interval $policy $directlist $clientlist") > "$MODPATH/preferences" || abort "Cannot migrate settings"
  chmod 600 "$MODPATH/preferences"
 fi
 ui_print "VPN Follow 15 WebUI"
